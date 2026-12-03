@@ -254,10 +254,12 @@ jobs:
           PY
           python3 - <<'PY'
           from pathlib import Path
-          import re, urllib.request, urllib.error
+          import urllib.request, urllib.error
           config = Path("apex-gp/src/supabase-config.js").read_text()
-          url = re.search(r"SUPABASE_URL\\s*=\\s*['\"]([^'\"]+)", config).group(1).rstrip("/")
-          key = re.search(r"SUPABASE_PUBLISHABLE_KEY\\s*=\\s*['\"]([^'\"]+)", config).group(1)
+          def config_value(name):
+              return next(row.split('=', 1)[1].strip().strip(chr(39) + chr(34) + ';') for row in config.splitlines() if row.startswith('export const ' + name))
+          url = config_value('SUPABASE_URL').rstrip('/')
+          key = config_value('SUPABASE_PUBLISHABLE_KEY')
           print("SUPABASE CONFIGURED:", bool(url.startswith("https://") and key.startswith("sb_publishable_")))
           for label, endpoint in [
               ("AUTH HEALTH", url + "/auth/v1/health"),
@@ -276,10 +278,12 @@ jobs:
           PY
           python3 - <<'PY'
           from pathlib import Path
-          import re, subprocess
+          import subprocess
           config = Path("apex-gp/src/supabase-config.js").read_text()
-          url = re.search(r"SUPABASE_URL\\s*=\\s*['\"]([^'\"]+)", config).group(1).rstrip("/")
-          key = re.search(r"SUPABASE_PUBLISHABLE_KEY\\s*=\\s*['\"]([^'\"]+)", config).group(1)
+          def config_value(name):
+              return next(row.split('=', 1)[1].strip().strip(chr(39) + chr(34) + ';') for row in config.splitlines() if row.startswith('export const ' + name))
+          url = config_value('SUPABASE_URL').rstrip('/')
+          key = config_value('SUPABASE_PUBLISHABLE_KEY')
           command = [
               "curl", "--http1.1", "--max-time", "10", "-sS", "-o", "/tmp/realtime-handshake.txt",
               "-w", "%{http_code}", "-H", "Connection: Upgrade", "-H", "Upgrade: websocket",
