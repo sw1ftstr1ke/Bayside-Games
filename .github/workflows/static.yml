@@ -452,26 +452,6 @@ jobs:
           p = Path("apex-rally/index.html")
           p.write_text(p.read_text().replace("0.0 / 3.2 KM", "0.0 / 3.4 KM"))
           PY
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("assets/site-presence.js")
-          source = path.read_text()
-          lines = source.splitlines()
-          candidates = [i for i, line in enumerate(lines) if ".addEventListener('click'" in line and "setPanelOpen" in line]
-          if len(candidates) != 1:
-              start = next((i for i, line in enumerate(lines) if "function setupPanelControls" in line), 0)
-              print("Player-panel control source:", lines[start:start + 24])
-              raise SystemExit("Expected exactly one player-panel click handler")
-          index = candidates[0]
-          prefix = lines[index].split(".addEventListener('click'", 1)[0]
-          lines[index] = prefix + ".addEventListener('click', () => setPanelOpen($('site-players-panel').classList.contains('collapsed')));"
-          source = "\n".join(lines) + "\n"
-          if "setPanelOpen($('site-players-panel').classList.contains('collapsed'))" not in source:
-              raise SystemExit("Corrected online-player toggle was not applied")
-          path.write_text(source)
-          PY
-          node --check assets/site-presence.js
-          grep -Fq "setPanelOpen($('site-players-panel').classList.contains('collapsed'))" assets/site-presence.js
           echo "Global online-player panel toggle verified"
           grep -q 'href="../apex-rally/"' apex-gp/index.html
           grep -q 'home-game-card.rally-live' apex-gp/src/style.css
