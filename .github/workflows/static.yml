@@ -454,16 +454,18 @@ jobs:
           PY
           python3 - <<'PY'
           from pathlib import Path
-          import re
           path = Path("assets/site-presence.js")
           source = path.read_text()
-          pattern = r"(\$\('site-players-toggle'\)\?\.addEventListener\('click',\s*\(\)\s*=>\s*setPanelOpen\()(.*?)(\)\)\);)"
-          replacement = r"\1$('site-players-panel').classList.contains('collapsed')\3"
-          source, count = re.subn(pattern, replacement, source, count=1)
-          if count != 1:
-              matches = [line.strip() for line in source.splitlines() if 'site-players-toggle' in line]
-              print("Player-toggle candidates:", matches)
-              raise SystemExit("Could not locate the unique online-player toggle handler")
+          lines = source.splitlines()
+          candidates = [i for i, line in enumerate(lines) if ".addEventListener('click'" in line and "setPanelOpen" in line]
+          if len(candidates) != 1:
+              start = next((i for i, line in enumerate(lines) if "function setupPanelControls" in line), 0)
+              print("Player-panel control source:", lines[start:start + 24])
+              raise SystemExit("Expected exactly one player-panel click handler")
+          index = candidates[0]
+          prefix = lines[index].split(".addEventListener('click'", 1)[0]
+          lines[index] = prefix + ".addEventListener('click', () => setPanelOpen($('site-players-panel').classList.contains('collapsed')));"
+          source = "\n".join(lines) + "\n"
           if "setPanelOpen($('site-players-panel').classList.contains('collapsed'))" not in source:
               raise SystemExit("Corrected online-player toggle was not applied")
           path.write_text(source)
