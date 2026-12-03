@@ -454,14 +454,18 @@ jobs:
           PY
           python3 - <<'PY'
           from pathlib import Path
+          import re
           path = Path("assets/site-presence.js")
           source = path.read_text()
-          old = "$('site-players-toggle')?.addEventListener('click', () => setPanelOpen(!$('site-players-panel').classList.contains('collapsed')));"
-          new = "$('site-players-toggle')?.addEventListener('click', () => setPanelOpen($('site-players-panel').classList.contains('collapsed')));"
-          if source.count(old) == 1:
-              source = source.replace(old, new, 1)
-          elif source.count(new) != 1:
+          pattern = r"(\$\('site-players-toggle'\)\?\.addEventListener\('click',\s*\(\)\s*=>\s*setPanelOpen\()(.*?)(\)\)\);)"
+          replacement = r"\1$('site-players-panel').classList.contains('collapsed')\3"
+          source, count = re.subn(pattern, replacement, source, count=1)
+          if count != 1:
+              matches = [line.strip() for line in source.splitlines() if 'site-players-toggle' in line]
+              print("Player-toggle candidates:", matches)
               raise SystemExit("Could not locate the unique online-player toggle handler")
+          if "setPanelOpen($('site-players-panel').classList.contains('collapsed'))" not in source:
+              raise SystemExit("Corrected online-player toggle was not applied")
           path.write_text(source)
           PY
           node --check assets/site-presence.js
