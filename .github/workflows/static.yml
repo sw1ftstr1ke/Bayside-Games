@@ -465,7 +465,7 @@ jobs:
           index = candidates[0]
           prefix = lines[index].split(".addEventListener('click'", 1)[0]
           lines[index] = prefix + ".addEventListener('click', () => setPanelOpen($('site-players-panel').classList.contains('collapsed')));"
-          source = "\\n".join(lines) + "\\n"
+          source = "\n".join(lines) + "\n"
           if "setPanelOpen($('site-players-panel').classList.contains('collapsed'))" not in source:
               raise SystemExit("Corrected online-player toggle was not applied")
           path.write_text(source)
