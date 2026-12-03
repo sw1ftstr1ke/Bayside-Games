@@ -242,7 +242,7 @@ jobs:
           for filename in ["apex-gp/src/supabase-presence.js", "apex-gp/src/main.js"]:
               path = Path(filename)
               source = path.read_text()
-              source = re.sub(r'(?i)(SUPABASE_[A-Z_]*(?:KEY|TOKEN)|anonKey)(\\s*[:=]\\s*)["\\'][^"\\']*["\\']', r'\\1\\2"<REDACTED>"', source)
+              source = re.sub(r'(?i)(SUPABASE_[A-Z_]*(?:KEY|TOKEN)|anonKey)(\s*[:=]\s*)["\'][^"\']*["\']', r'\1\2"<REDACTED>"', source)
               source = re.sub(r'eyJ[A-Za-z0-9._-]{24,}', '<REDACTED-JWT>', source)
               print(f"\\n--- PRESENCE DIAGNOSTIC {filename} ---\\n")
               if filename.endswith("supabase-presence.js"):
